@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepEdge — AI Interview Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #171b22;
+    --border: #1e2330;
+    --border2: #252d3d;
+    --amber: #f0a500;
+    --amber-dim: #c07a00;
+    --amber-glow: rgba(240,165,0,0.12);
+    --amber-glow2: rgba(240,165,0,0.06);
+    --text: #e8eaf0;
+    --text-dim: #7a8299;
+    --text-muted: #4a5166;
+    --green: #3dd68c;
+    --green-dim: rgba(61,214,140,0.12);
+    --red: #ff5c5c;
+    --blue: #4d9fff;
+    --radius: 8px;
+    --header-bg: rgba(10,12,16,0.92);
+  }
+
+  :root.light {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --surface2: #ede9e0;
+    --border: #ddd8cc;
+    --border2: #ccc5b4;
+    --amber: #b87000;
+    --amber-dim: #8a5200;
+    --amber-glow: rgba(184,112,0,0.13);
+    --amber-glow2: rgba(184,112,0,0.07);
+    --text: #1a1814;
+    --text-dim: #524b3e;
+    --text-muted: #9a8f7e;
+    --green: #1a7a4a;
+    --green-dim: rgba(26,122,74,0.10);
+    --red: #c23333;
+    --blue: #1a5fa8;
+    --header-bg: rgba(245,242,236,0.94);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* Ambient glow */
+  .ambient {
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(240,165,0,0.04) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+  }
+  .ambient2 {
+    position: fixed;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(77,159,255,0.03) 0%, transparent 70%);
+    bottom: -100px; left: -100px;
+    pointer-events: none;
+  }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--amber);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+
+  .logo-text span { color: var(--amber); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .header-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 99px;
+    padding: 5px 14px 5px 8px;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+
+  .theme-toggle:hover { border-color: var(--amber); }
+
+  .toggle-track {
+    width: 32px; height: 18px;
+    background: var(--border2);
+    border-radius: 99px;
+    position: relative;
+    transition: background 0.25s;
+    flex-shrink: 0;
+  }
+
+  .toggle-track.on { background: var(--amber); }
+
+  .toggle-thumb {
+    width: 12px; height: 12px;
+    background: var(--text);
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: transform 0.25s, background 0.2s;
+  }
+
+  .toggle-track.on .toggle-thumb { transform: translateX(14px); background: #fff; }
+
+  .toggle-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* Main layout */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  /* Hero section */
+  .hero {
+    margin-bottom: 48px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--amber);
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 80px);
+    letter-spacing: 4px;
+    line-height: 0.95;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--amber);
+    display: block;
+  }
+
+  .hero-sub {
+    color: var(--text-dim);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 560px;
+    font-style: italic;
+  }
+
+  /* Input panel */
+  .input-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .input-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  }
+
+  .panel-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+
+  .fields-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .field-input {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Libre Baskerville', serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  .field-input::placeholder { color: var(--text-muted); font-style: italic; }
+
+  .field-input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px var(--amber-glow);
+  }
+
+  .run-btn {
+    background: var(--amber);
+    color: #0a0c10;
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px 40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .run-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  }
+
+  .run-btn:hover { background: #ffb800; box-shadow: 0 4px 24px rgba(240,165,0,0.35); transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn:disabled { background: var(--text-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Progress panel */
+  .progress-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 40px;
+    margin-bottom: 40px;
+    display: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-panel.visible { display: block; }
+
+  .progress-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  }
+
+  .progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  .progress-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--amber);
+    letter-spacing: 2px;
+  }
+
+  .progress-bar-track {
+    width: 100%;
+    height: 3px;
+    background: var(--border2);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), #ffdd66);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+    width: 0%;
+    position: relative;
+  }
+
+  .progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 40px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+    animation: shimmer 1s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; }
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: color 0.3s;
+  }
+
+  .step-item.active { color: var(--text); }
+  .step-item.done { color: var(--green); }
+
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border2);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .step-item.active .step-dot {
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+    animation: pulse-dot 1s infinite;
+  }
+
+  .step-item.done .step-dot { background: var(--green); }
+
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 4px var(--amber); }
+    50% { box-shadow: 0 0 12px var(--amber); }
+  }
+
+  /* Result panel */
+  .result-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    display: none;
+  }
+
+  .result-panel.visible { display: block; }
+
+  .result-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+  }
+
+  .result-panel { position: relative; overflow: hidden; }
+
+  .result-success {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .success-icon {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--green-dim);
+    border: 1px solid rgba(61,214,140,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .success-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+
+  .success-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--amber);
+    letter-spacing: 1px;
+    display: block;
+  }
+
+  .stat-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Preview accordion */
+  .preview-section {
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .preview-header {
+    padding: 16px 20px;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .preview-header:hover { background: var(--border); }
+
+  .preview-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .preview-title::before {
+    content: '▶';
+    font-size: 9px;
+    color: var(--amber);
+    transition: transform 0.2s;
+  }
+
+  .preview-header.open .preview-title::before { transform: rotate(90deg); }
+
+  .preview-body {
+    display: none;
+    padding: 24px;
+    background: var(--bg);
+    border-top: 1px solid var(--border2);
+    max-height: 500px;
+    overflow-y: auto;
+  }
+
+  .preview-body.open { display: block; }
+
+  .preview-body::-webkit-scrollbar { width: 4px; }
+  .preview-body::-webkit-scrollbar-track { background: var(--surface2); }
+  .preview-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .preview-content {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-dim);
+    white-space: pre-wrap;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Error state */
+  .error-panel {
+    background: rgba(255,92,92,0.08);
+    border: 1px solid rgba(255,92,92,0.25);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: none;
+    margin-top: 20px;
+  }
+
+  .error-panel.visible { display: flex; gap: 12px; align-items: flex-start; }
+
+  .error-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  .error-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--red);
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border2), transparent);
+    margin: 32px 0;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 80px;
+  }
+
+  .footer-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .footer-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--amber-dim);
+    letter-spacing: 1px;
+    border: 1px solid var(--amber-dim);
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  /* Smooth theme transitions */
+  body, header, .input-panel, .progress-panel, .result-panel,
+  .field-input, .stat-card, .preview-section, .preview-header,
+  .preview-body, .step-item, .run-btn, .theme-toggle, .toggle-track {
+    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* Light mode ambient overrides */
+  :root.light .ambient {
+    background: radial-gradient(circle, rgba(184,112,0,0.06) 0%, transparent 70%);
+  }
+  :root.light .ambient2 {
+    background: radial-gradient(circle, rgba(26,95,168,0.04) 0%, transparent 70%);
+  }
+  :root.light body::before { opacity: 0.15; }
+
+  :root.light .run-btn { color: #ffffff; }
+
+  @media (max-width: 700px) {
+    .header-meta { display: none; }
+    .fields-row { grid-template-columns: 1fr; }
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    header { padding: 0 20px; }
+    .main { padding: 32px 20px 60px; }
+    .input-panel { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="ambient2"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"></div>
+    <div class="logo-text">PREP<span>EDGE</span></div>
+  </div>
+  <div class="header-right">
+    <div class="header-meta">AI Interview Intelligence</div>
+    <div class="theme-toggle" onclick="toggleTheme()" id="themeToggle" title="Toggle light/dark mode">
+      <div class="toggle-track" id="toggleTrack">
+        <div class="toggle-thumb"></div>
+      </div>
+      <span class="toggle-label" id="toggleLabel">Dark</span>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Autonomous Research Agent</div>
+    <h1>Land The<em>Offer.</em></h1>
+    <p class="hero-sub">Enter a job title and your email. The agent conducts deep research, builds a comprehensive interview prep guide, and delivers it straight to your inbox — fully autonomously.</p>
+  </div>
+
+  <div class="input-panel">
+    <div class="panel-title">// Mission Parameters</div>
+    <div class="fields-row">
+      <div class="field-group">
+        <label class="field-label" for="jobTitle">Target Role</label>
+        <input type="text" id="jobTitle" class="field-input" placeholder="e.g. Senior Product Manager" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="emailAddr">Delivery Email</label>
+        <input type="email" id="emailAddr" class="field-input" placeholder="your@email.com" />
+      </div>
+    </div>
+    <button class="run-btn" id="runBtn" onclick="runAgent()">
+      <span>⚡</span>
+      <span>Launch Agent</span>
+    </button>
+    <div class="error-panel" id="errorPanel">
+      <div class="error-icon">⚠</div>
+      <div class="error-text" id="errorText"></div>
+    </div>
+  </div>
+
+  <div class="progress-panel" id="progressPanel">
+    <div class="progress-header">
+      <div class="progress-label">// Agent Running</div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+    <div class="steps-list" id="stepsList">
+      <div class="step-item" id="step-0"><div class="step-dot"></div>Initializing agent...</div>
+      <div class="step-item" id="step-1"><div class="step-dot"></div>⚡ Parallel: Role + skills + salary research (web search)</div>
+      <div class="step-item" id="step-2"><div class="step-dot"></div>⚡ Parallel: Interview questions + technical Q&A (web search)</div>
+      <div class="step-item" id="step-3"><div class="step-dot"></div>⚡ Parallel: Behavioral frameworks + red flags + 90-day plan</div>
+      <div class="step-item" id="step-4"><div class="step-dot"></div>Synthesizing full guide (Sonnet)...</div>
+      <div class="step-item" id="step-5"><div class="step-dot"></div>Saving guide to Gmail Drafts...</div>
+    </div>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="result-success">
+      <div class="success-icon">✓</div>
+      <div>
+        <div class="success-title">Guide Delivered</div>
+        <div class="success-sub" id="successSub">Your prep guide has been sent.</div>
+      </div>
+    </div>
+    <div class="result-stats">
+      <div class="stat-card"><span class="stat-val" id="statQuestions">—</span><div class="stat-key">Questions</div></div>
+      <div class="stat-card"><span class="stat-val" id="statSections">11</span><div class="stat-key">Sections</div></div>
+      <div class="stat-card"><span class="stat-val" id="statWords">—</span><div class="stat-key">Words</div></div>
+      <div class="stat-card"><span class="stat-val" id="statTime">—</span><div class="stat-key">Sec to Build</div></div>
+    </div>
+    <div class="preview-section">
+      <div class="preview-header" id="previewToggle" onclick="togglePreview()">
+        <div class="preview-title">Preview Guide Contents</div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted)">EXPAND</span>
+      </div>
+      <div class="preview-body" id="previewBody">
+        <div class="preview-content" id="previewContent"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-text">PrepEdge — Powered by Claude + Gmail</div>
+  <div class="footer-badge">Fully Autonomous</div>
+</footer>
+
+<script>
+let startTime = null;
+let guideContent = '';
+
+// ── Step manager — supports multiple concurrent active steps ──
+const activeSteps = new Set();
+
+function setStepActive(idx) {
+  activeSteps.add(idx);
+  renderSteps();
+}
+
+function setStepDone(idx) {
+  activeSteps.delete(idx);
+  document.getElementById(`step-${idx}`)?.classList.remove('active');
+  document.getElementById(`step-${idx}`)?.classList.add('done');
+  renderSteps();
+}
+
+function renderSteps() {
+  const total = 5;
+  const doneCount = document.querySelectorAll('.step-item.done').length;
+  const pct = Math.round((doneCount / total) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+  activeSteps.forEach(idx => {
+    const el = document.getElementById(`step-${idx}`);
+    if (el && !el.classList.contains('done')) {
+      el.classList.add('active');
+    }
+  });
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function showError(msg) {
+  document.getElementById('errorText').textContent = msg;
+  document.getElementById('errorPanel').classList.add('visible');
+  document.getElementById('progressPanel').classList.remove('visible');
+  document.getElementById('runBtn').disabled = false;
+  document.getElementById('runBtn').innerHTML = '<span>⚡</span><span>Launch Agent</span>';
+}
+
+function togglePreview() {
+  const body = document.getElementById('previewBody');
+  const hdr = document.getElementById('previewToggle');
+  body.classList.toggle('open');
+  hdr.classList.toggle('open');
+  hdr.querySelector('span:last-child').textContent = body.classList.contains('open') ? 'COLLAPSE' : 'EXPAND';
+}
+
+// ── Core API caller — model + maxTokens configurable per call ──
+async function callClaude(systemPrompt, userPrompt, { useWebSearch = false, model = 'claude-haiku-4-5-20251001', maxTokens = 3500 } = {}) {
+  const body = {
+    model,
+    max_tokens: maxTokens,
+    system: systemPrompt,
+    messages: [{ role: "user", content: userPrompt }]
+  };
+  if (useWebSearch) {
+    body.tools = [{ type: "web_search_20250305", name: "web_search" }];
+  }
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `API error ${resp.status}`);
+  }
+  const data = await resp.json();
+  return data.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+}
+
+async function sendViaGmail(to, subject, htmlBody, plainText) {
+  // The Gmail MCP only exposes gmail_create_draft (no direct send tool).
+  // We create a draft — user can open it in Gmail and hit Send in one click.
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 2000,
+      messages: [{
+        role: "user",
+        content: `Use the gmail_create_draft tool to create a draft email with these exact details:
+to: "${to}"
+subject: "${subject}"
+contentType: "text/html"
+body: ${JSON.stringify(htmlBody)}
+
+Call gmail_create_draft now and return the draftId.`
+      }],
+      mcp_servers: [{ type: "url", url: "https://gmail.mcp.claude.com/mcp", name: "gmail-mcp" }]
+    })
+  });
+
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `Gmail API error ${resp.status}`);
+  }
+
+  const data = await resp.json();
+
+  // Extract draft ID from tool result blocks
+  const toolResults = data.content.filter(b => b.type === 'mcp_tool_result');
+  const allText = data.content.filter(b => b.type === 'text').map(b => b.text).join(' ');
+
+  // Check for draftId in tool results
+  for (const r of toolResults) {
+    const content = JSON.stringify(r.content || '');
+    const match = content.match(/"draftId"\s*:\s*"([^"]+)"/);
+    if (match) return { draftId: match[1], mode: 'draft' };
+    if (content.includes('draft') || content.includes('Draft')) {
+      return { draftId: null, mode: 'draft' };
+    }
+  }
+
+  // Check text confirmation
+  if (allText.toLowerCase().includes('draft')) {
+    return { draftId: null, mode: 'draft' };
+  }
+
+  // If tool_use was invoked but we need a follow-up turn to get the result
+  const toolUse = data.content.filter(b => b.type === 'mcp_tool_use');
+  if (toolUse.length > 0 && data.stop_reason === 'tool_use') {
+    const assistantContent = data.content.map(b => {
+      if (b.type === 'text') return { type: 'text', text: b.text };
+      if (b.type === 'mcp_tool_use') return b;
+      return null;
+    }).filter(Boolean);
+
+    const resp2 = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 500,
+        messages: [
+          { role: "user", content: `Use gmail_create_draft to create a draft email to "${to}" with subject "${subject}" and body: ${JSON.stringify(htmlBody.slice(0, 3000))}` },
+          { role: "assistant", content: assistantContent },
+          { role: "user", content: "What is the draftId returned?" }
+        ],
+        mcp_servers: [{ type: "url", url: "https://gmail.mcp.claude.com/mcp", name: "gmail-mcp" }]
+      })
+    });
+    const data2 = await resp2.json();
+    const text2 = data2.content.filter(b => b.type === 'text').map(b => b.text).join(' ');
+    const draftMatch = text2.match(/[rR]([0-9]{15,})/);
+    return { draftId: draftMatch ? draftMatch[0] : null, mode: 'draft' };
+  }
+
+  throw new Error('Could not create Gmail draft. Please check your Gmail connection in Claude Settings → Connections.');
+}
+
+function guideToHTML(jobTitle, guide) {
+  const lines = guide.split('\n').map(line => {
+    if (line.startsWith('## ')) return `<h2>${line.slice(3)}</h2>`;
+    if (line.startsWith('### ')) return `<h3>${line.slice(4)}</h3>`;
+    if (line.startsWith('- ') || line.startsWith('• ')) return `<li>${line.slice(2)}</li>`;
+    if (line.match(/^\d+\.\s/)) return `<li>${line}</li>`;
+    if (line.trim() === '') return '<br>';
+    return `<p>${line}</p>`;
+  }).join('\n');
+
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+    body{font-family:Georgia,serif;max-width:700px;margin:0 auto;padding:40px 24px;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+    h1{font-size:26px;color:#0a0c10;border-bottom:3px solid #f0a500;padding-bottom:12px;margin-bottom:6px}
+    .sub{color:#666;font-style:italic;margin-bottom:32px;font-size:13px}
+    h2{font-size:17px;color:#1a1a1a;margin-top:34px;margin-bottom:10px;padding:8px 16px;background:#f5f0e8;border-left:4px solid #f0a500}
+    h3{font-size:14px;color:#333;margin-top:18px;margin-bottom:5px;font-weight:bold}
+    p,li{font-size:13px;color:#333}ul,ol{padding-left:22px;margin:6px 0}li{margin-bottom:5px}
+    strong{color:#0a0c10}
+    .footer{margin-top:48px;padding-top:14px;border-top:1px solid #ddd;font-size:11px;color:#999;text-align:center;font-style:italic}
+  </style></head><body>
+  <h1>Interview Prep Guide: ${jobTitle}</h1>
+  <div class="sub">Generated by PrepEdge AI · ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</div>
+  ${lines}
+  <div class="footer">PrepEdge Interview Intelligence · Researched autonomously using Claude AI + live web search</div>
+  </body></html>`;
+}
+
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.classList.toggle('light', !isDark);
+  document.getElementById('toggleTrack').classList.toggle('on', !isDark);
+  document.getElementById('toggleLabel').textContent = isDark ? 'Dark' : 'Light';
+}
+
+async function runAgent() {
+  const jobTitle = document.getElementById('jobTitle').value.trim();
+  const email = document.getElementById('emailAddr').value.trim();
+  document.getElementById('errorPanel').classList.remove('visible');
+
+  if (!jobTitle) return showError('Please enter a job title.');
+  if (!email || !email.includes('@')) return showError('Please enter a valid email address.');
+
+  startTime = Date.now();
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('runBtn').innerHTML = '<span>⏳</span><span>Running...</span>';
+  document.getElementById('progressPanel').classList.add('visible');
+  document.getElementById('resultPanel').classList.remove('visible');
+
+  // Reset all steps
+  document.querySelectorAll('.step-item').forEach(el => el.classList.remove('active','done'));
+  activeSteps.clear();
+
+  try {
+    // ── Step 0: Init ──
+    setStepActive(0);
+    await sleep(400);
+    setStepDone(0);
+
+    // ── Steps 1, 2, 3: Fire all 3 research calls IN PARALLEL ──
+    setStepActive(1);
+    setStepActive(2);
+    setStepActive(3);
+
+    const [researchA, researchB, researchC] = await Promise.all([
+
+      // CALL A — Role context + skills + salary (web search, Haiku, 3500 tokens)
+      callClaude(
+        `You are a concise career researcher. Use web search for current data. Return tight, structured markdown — no padding, no filler. Every sentence must be actionable or factual.`,
+        `Research "${jobTitle}" and return structured markdown covering:
+
+### Role Overview
+- Core day-to-day responsibilities (top 6-8 bullet points)
+- Where this role sits in org structures
+- Key industries and company types that hire for it
+- How the role has evolved in 2024-2025
+
+### Key Skills & Competencies
+- Top 8 hard/technical skills hiring managers screen for (be specific, not generic)
+- Top 5 soft skills and leadership competencies
+- Certifications or credentials that give candidates a real edge
+
+### Salary & Compensation (US, 2024-2025)
+- Base salary by level: entry / mid / senior / staff
+- Total comp breakdown (bonus %, equity if applicable)
+- Top-paying industries and companies
+- Top 3 metro area premiums vs national average
+- 3 specific negotiation leverage points for this role`,
+        { useWebSearch: true, model: 'claude-haiku-4-5-20251001', maxTokens: 3500 }
+      ),
+
+      // CALL B — Interview questions + technical Q&A (web search, Haiku, 3500 tokens)
+      callClaude(
+        `You are a precise interview coach. Return tight, structured markdown. Be specific and role-relevant — no generic advice. Every question must feel like it came from a real interview for this exact role.`,
+        `For the "${jobTitle}" role, create structured markdown covering:
+
+### Common Interview Questions (10 questions)
+For each: the question, why interviewers ask it, a strong example answer (STAR where relevant), and 1 thing to avoid.
+
+### Technical / Domain-Specific Questions (6 questions)
+For each: the question, what a strong answer covers, and a common weak answer to avoid.
+
+### Smart Questions to Ask the Interviewer (8 questions)
+Make these specific to the role's real challenges — not generic. Each should signal strategic thinking.`,
+        { useWebSearch: true, model: 'claude-haiku-4-5-20251001', maxTokens: 3500 }
+      ),
+
+      // CALL C — Behavioral + red flags + 90 days (no web search, Haiku, 3000 tokens)
+      callClaude(
+        `You are a senior career coach with deep pattern recognition across thousands of interviews. Return tight, structured markdown. Be ruthlessly specific — draw on real patterns, not platitudes.`,
+        `For the "${jobTitle}" role, return structured markdown covering:
+
+### Behavioral Questions (8 questions, STAR framework)
+For each: the question, the competency it maps to, a strong STAR-format example answer, and what great vs weak looks like.
+
+### Red Flags That Get Candidates Rejected
+- 6 resume/application red flags for this specific role
+- 5 interview behavior red flags hiring managers notice immediately
+- 3 common mistakes even qualified candidates make
+
+### What Separates Good from Great Candidates
+- 5 specific differentiators that make a candidate memorable
+- The "tell" that signals a top 10% candidate in this role
+
+### First 90 Days Expectations
+- Days 1-30: What high performers focus on
+- Days 31-60: How they start contributing
+- Days 61-90: How they prove their value
+- 3 early wins to target
+- 2 common mistakes new hires make in this role
+
+### Recommended Resources
+- 4 books (title + why it's relevant)
+- 3 online courses or certifications
+- 2 communities or forums
+- 3 people/voices to follow in this field`,
+        { useWebSearch: false, model: 'claude-haiku-4-5-20251001', maxTokens: 3000 }
+      )
+    ]);
+
+    setStepDone(1);
+    setStepDone(2);
+    setStepDone(3);
+
+    // ── Step 4: Final synthesis — Sonnet, full quality, 7000 tokens ──
+    setStepActive(4);
+
+    const fullGuide = await callClaude(
+      `You are a master interview coach producing a premium, publication-quality interview prep guide. Your job is to synthesize the research below into a cohesive, deeply useful document. Do not merely reformat the inputs — elevate them. Add connective insight, ensure every section flows, and make the guide feel like it was written by a world-class career advisor, not assembled by a script. Use rich markdown formatting.`,
+      `Compile a COMPLETE, AUTHORITATIVE interview prep guide for: "${jobTitle}"
+
+Use EXACTLY these 11 sections in order:
+
+## 1. Role Overview & Core Responsibilities
+## 2. Key Skills & Competencies Hiring Managers Screen For
+## 3. 20+ Common Interview Questions with Example Answers
+## 4. Behavioral Questions Mapped to STAR Framework
+## 5. Technical / Domain-Specific Questions
+## 6. Red Flags That Get Candidates Rejected
+## 7. What Separates Good from Great Candidates
+## 8. Smart Questions to Ask the Interviewer
+## 9. Salary Ranges & Negotiation Leverage Points
+## 10. First 90 Days Expectations
+## 11. Recommended Resources for Deeper Prep
+
+INSTRUCTIONS:
+- Section 3 must have AT LEAST 20 questions with full answers
+- Section 4 must include 8 behavioral questions with complete STAR-format answers
+- Every section must feel specific to "${jobTitle}" — zero generic filler
+- Add brief introductory sentences to each section to give context before diving into bullets
+- Where research data has specific numbers (salaries, percentages), preserve them exactly
+
+--- RESEARCH DATA ---
+
+=== A: ROLE + SKILLS + SALARY (web-researched) ===
+${researchA}
+
+=== B: INTERVIEW QUESTIONS + TECHNICAL Q&A (web-researched) ===
+${researchB}
+
+=== C: BEHAVIORAL + RED FLAGS + 90 DAYS + RESOURCES (Claude expert knowledge) ===
+${researchC}`,
+      { useWebSearch: false, model: 'claude-sonnet-4-20250514', maxTokens: 7000 }
+    );
+
+    setStepDone(4);
+    guideContent = fullGuide;
+
+    // ── Step 5: Create Gmail draft ──
+    setStepActive(5);
+    const htmlEmail = guideToHTML(jobTitle, fullGuide);
+    const plainText = fullGuide.replace(/^#{1,3} /gm, '').replace(/\*\*(.*?)\*\*/g, '$1').trim();
+
+    const result = await sendViaGmail(email, `🎯 Your Interview Prep Guide: ${jobTitle}`, htmlEmail, plainText);
+    setStepDone(5);
+
+    // Build Gmail drafts deep link
+    const gmailDraftsUrl = `https://mail.google.com/mail/u/0/#drafts`;
+    const deliveryNote = `Draft saved to Gmail — <a href="${gmailDraftsUrl}" target="_blank" style="color:var(--amber);text-decoration:underline;">open Drafts folder</a> and hit Send`;
+
+    // ── Done ──
+    const elapsed = Math.round((Date.now() - startTime) / 1000);
+    const wordCount = fullGuide.split(/\s+/).length;
+    const qCount = (fullGuide.match(/^\d+\.\s/gm) || []).length;
+
+    document.getElementById('progressPct').textContent = '100%';
+    document.getElementById('progressBar').style.width = '100%';
+    await sleep(400);
+
+    document.getElementById('progressPanel').classList.remove('visible');
+    document.getElementById('resultPanel').classList.add('visible');
+    document.getElementById('successSub').innerHTML = deliveryNote;
+    document.querySelector('.success-title').textContent = 'Draft Ready';
+    document.querySelector('.success-icon').textContent = '📬';
+    document.getElementById('statQuestions').textContent = qCount || '20+';
+    document.getElementById('statWords').textContent = wordCount.toLocaleString();
+    document.getElementById('statTime').textContent = elapsed;
+    document.getElementById('previewContent').textContent = fullGuide;
+
+    document.getElementById('runBtn').disabled = false;
+    document.getElementById('runBtn').innerHTML = '<span>⚡</span><span>Launch Agent</span>';
+
+  } catch (err) {
+    showError('Agent error: ' + err.message);
+  }
+}
+</script>
+</body>
+</html>
